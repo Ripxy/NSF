@@ -1,0 +1,164 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+
+    Node(int val) {
+        data = val;
+        left = right = nullptr;
+    }
+};
+
+class BST {
+    Node* root;
+
+    // --- HELPER FUNCTIONS (Private) ---
+    
+    // Recursive Insert
+    Node* insertRec(Node* node, int val) {
+        if (node == nullptr) {
+            return new Node(val);
+        }
+        if (val < node->data) {
+            node->left = insertRec(node->left, val);
+        } else {
+            // val >= node->data (Duplicates go right)
+            node->right = insertRec(node->right, val);
+        }
+        return node;
+    }
+
+    // Recursive Search
+    Node* searchRec(Node* node, int val) {
+        if (node == nullptr || node->data == val) {
+            return node;
+        }
+        if (val < node->data) return searchRec(node->left, val);
+        return searchRec(node->right, val);
+    }
+
+    // Find Minimum Value Node (for Deletion)
+    Node* minValueNode(Node* node) {
+        Node* current = node;
+        while (current && current->left != nullptr) {
+            current = current->left;
+        }
+        return current;
+    }
+
+    // Recursive Delete
+    Node* deleteRec(Node* node, int val) {
+        if (node == nullptr) return node;
+
+        // 1. Find the node
+        if (val < node->data) {
+            node->left = deleteRec(node->left, val);
+        } else if (val > node->data) {
+            node->right = deleteRec(node->right, val);
+        } else {
+            // 2. Node Found. Handle 3 Cases:
+            
+            // Case A: No child or One child
+            if (node->left == nullptr) {
+                Node* temp = node->right;
+                delete node;
+                return temp;
+            } else if (node->right == nullptr) {
+                Node* temp = node->left;
+                delete node;
+                return temp;
+            }
+
+            // Case B: Two children
+            // Get smallest in right subtree (Inorder Successor)
+            Node* temp = minValueNode(node->right);
+
+            // Copy content
+            node->data = temp->data;
+
+            // Delete the successor
+            node->right = deleteRec(node->right, temp->data);
+        }
+        return node;
+    }
+
+    // Traversals
+    void inorderRec(Node* node) {
+        if (node == nullptr) return;
+        inorderRec(node->left);
+        cout << node->data << " ";
+        inorderRec(node->right);
+    }
+
+    void preorderRec(Node* node) {
+        if (node == nullptr) return;
+        cout << node->data << " ";
+        preorderRec(node->left);
+        preorderRec(node->right);
+    }
+
+    void postorderRec(Node* node) {
+        if (node == nullptr) return;
+        postorderRec(node->left);
+        postorderRec(node->right);
+        cout << node->data << " ";
+    }
+
+public:
+    BST() { root = nullptr; }
+
+    // --- PUBLIC FUNCTIONS ---
+    void insert(int val) { root = insertRec(root, val); }
+    
+    void deleteNode(int val) { root = deleteRec(root, val); }
+    
+    bool search(int val) {
+        if (searchRec(root, val) != nullptr) return true;
+        return false;
+    }
+
+    void display() {
+        cout << "Inorder:   "; inorderRec(root); cout << endl;
+        cout << "Preorder:  "; preorderRec(root); cout << endl;
+        cout << "Postorder: "; postorderRec(root); cout << endl;
+    }
+};
+
+int main() {
+    BST tree;
+    
+    // 1. Insert
+    tree.insert(50);
+    tree.insert(30);
+    tree.insert(20);
+    tree.insert(40);
+    tree.insert(70);
+    tree.insert(60);
+    tree.insert(80);
+
+    // 2. Display
+    cout << "--- Initial Tree ---" << endl;
+    tree.display();
+
+    // 3. Search
+    cout << "\nSearch 40: " << (tree.search(40) ? "Found" : "Not Found") << endl;
+    cout << "Search 90: " << (tree.search(90) ? "Found" : "Not Found") << endl;
+
+    // 4. Delete
+    cout << "\n--- Delete 20 (Leaf) ---" << endl;
+    tree.deleteNode(20);
+    tree.display();
+
+    cout << "\n--- Delete 30 (One Child) ---" << endl;
+    tree.deleteNode(30); // Should be replaced by 40
+    tree.display();
+
+    cout << "\n--- Delete 50 (Root/Two Children) ---" << endl;
+    tree.deleteNode(50); // Should be replaced by 60 (Successor)
+    tree.display();
+
+    return 0;
+}

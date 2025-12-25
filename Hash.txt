@@ -1,0 +1,108 @@
+#include <iostream>
+using namespace std;
+
+class HashTable {
+    int m;      // Table size [cite: 35]
+    int* table; // Array to store keys [cite: 27]
+
+public:
+    // Constructor: Initialize table with -1 (Empty)
+    HashTable(int size) {
+        m = size;
+        table = new int[m]; 
+        for (int i = 0; i < m; i++) table[i] = -1; // -1 means empty slot
+    }
+
+    // Hash Function [cite: 29]
+    int hashFunction(int key) {
+        return key % m;
+    }
+
+    // Insert with Linear Probing [cite: 25, 31]
+    void insert(int key) {
+        int index = hashFunction(key);
+        int startPos = index; // Track starting point to detect full table
+
+        // Linear Probing: Find next empty slot
+        while (table[index] != -1) {
+            index = (index + 1) % m; // Move to next slot (Linear)
+
+            // CRITICAL FIX: Stop if we circled back to the start
+            if (index == startPos) {
+                cout << "Table is Full! Cannot insert " << key << endl;
+                return;
+            }
+        }
+        
+        // Found empty slot
+        table[index] = key;
+        cout << "Inserted " << key << " at index " << index << endl;
+    }
+
+    // Search for a key [cite: 32]
+    void search(int key) {
+        int index = hashFunction(key);
+        int startPos = index;
+
+        while (table[index] != -1) {
+            // Check if we found the key
+            if (table[index] == key) {
+                cout << "Key " << key << " Found at index " << index << endl; // [cite: 39]
+                return;
+            }
+            
+            // Move to next slot
+            index = (index + 1) % m;
+
+            // Stop if we circled back to the start
+            if (index == startPos) break;
+        }
+        cout << "Key " << key << " Not Found" << endl; // [cite: 39]
+    }
+
+    // Display the table [cite: 33]
+    void display() {
+        cout << "\nHash Table Status:\n";
+        for (int i = 0; i < m; i++) {
+            if (table[i] != -1) 
+                cout << i << " --> " << table[i] << endl;
+            else 
+                cout << i << " --> [Empty]" << endl;
+        }
+        cout << endl;
+    }
+};
+
+int main() {
+    int size, n, key;
+    
+    // 1. Get Table Size [cite: 35]
+    cout << "Enter table size (m): ";
+    cin >> size;
+    HashTable ht(size);
+
+    // 2. Insert Keys [cite: 36]
+    cout << "How many keys to insert? ";
+    cin >> n;
+    
+    // Safety check: Don't let user try to insert more items than size
+    if (n > size) {
+        cout << "Warning: You are trying to insert more items than the table holds.\n";
+    }
+
+    cout << "Enter keys:\n";
+    for (int i = 0; i < n; i++) {
+        cin >> key;
+        ht.insert(key);
+    }
+
+    // 3. Display Final State [cite: 38]
+    ht.display(); 
+    
+    // 4. Search for a Key [cite: 39]
+    cout << "Enter key to search: ";
+    cin >> key;
+    ht.search(key);
+
+    return 0;
+}
